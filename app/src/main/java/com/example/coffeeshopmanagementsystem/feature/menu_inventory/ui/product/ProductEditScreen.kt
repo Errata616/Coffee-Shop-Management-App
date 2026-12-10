@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.ui.product
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.product
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,9 +59,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.utils.CurrencyFormatter
-import com.team.cafepos.core.utils.QuantityFormatter
+import com.example.coffeeshopmanagementsystem.core.model.Category
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.utils.CurrencyFormatter
+import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 
 @Composable
 fun ProductEditRoute(
@@ -288,7 +289,7 @@ fun ProductEditScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "• ${item.ingredientName}: ${QuantityFormatter.format(item.quantityRequired)} $unit",
+                                    text = "• ${item.ingredientId}: ${QuantityFormatter.format(item.quantityRequired)} $unit",
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 IconButton(onClick = { onRemoveRecipeItem(index) }) {
@@ -354,7 +355,7 @@ fun ProductEditScreen(
 @Composable
 private fun CategoryDropdown(
     selectedCategoryId: String,
-    categories: List<com.team.cafepos.core.model.Category>,
+    categories: List<Category>,
     onSelect: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -494,7 +495,7 @@ private fun RecipeInputDialog(
     var quantityText by remember { mutableStateOf("") }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { onDismiss() },
         title = { Text("Thêm nguyên liệu công thức") },
         text = {
             if (ingredients.isEmpty()) {

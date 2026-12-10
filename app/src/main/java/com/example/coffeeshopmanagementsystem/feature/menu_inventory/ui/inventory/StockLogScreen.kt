@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.ui.inventory
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.inventory
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,12 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.team.cafepos.core.model.StockLog
-import com.team.cafepos.core.model.StockLogType
-import com.team.cafepos.core.theme.ErrorRed
-import com.team.cafepos.core.theme.MintAvailable
-import com.team.cafepos.core.utils.DateUtils
-import com.team.cafepos.core.utils.QuantityFormatter
+import com.example.coffeeshopmanagementsystem.core.model.StockLog
+import com.example.coffeeshopmanagementsystem.core.model.StockLogType
+import com.example.coffeeshopmanagementsystem.core.theme.ErrorRed
+import com.example.coffeeshopmanagementsystem.core.theme.MintAvailable
+import com.example.coffeeshopmanagementsystem.core.utils.DateUtils
+import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 
 @Composable
 fun StockLogRoute(

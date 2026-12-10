@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.ui
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +38,7 @@ fun MenuInventoryHomeScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("CafePOS — Menu & Kho (Phước)") })
+            TopAppBar(title = { Text("Coffee Shop — Menu & Kho") })
         }
     ) { padding ->
         Column(

@@ -1,9 +1,9 @@
-package com.team.cafepos.feature.menu_inventory.ui.category
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.category
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.team.cafepos.core.model.Category
-import com.team.cafepos.feature.menu_inventory.data.CategoryRepository
+import com.example.coffeeshopmanagementsystem.core.model.Category
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

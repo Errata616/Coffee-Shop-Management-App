@@ -1,12 +1,12 @@
-package com.team.cafepos.feature.menu_inventory.ui.inventory
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.inventory
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.model.StockLogType
-import com.team.cafepos.feature.menu_inventory.data.IngredientRepository
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.model.StockLogType
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.IngredientRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

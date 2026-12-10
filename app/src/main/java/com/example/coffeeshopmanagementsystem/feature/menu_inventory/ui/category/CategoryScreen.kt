@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.ui.category
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.category
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +48,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.team.cafepos.core.model.Category
+import com.example.coffeeshopmanagementsystem.core.model.Category
 
 @Composable
 fun CategoryRoute(

@@ -1,9 +1,9 @@
-package com.team.cafepos.feature.menu_inventory.data
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.data
 
 import com.google.firebase.firestore.FirebaseFirestore
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.model.Product
-import com.team.cafepos.feature.menu_inventory.domain.RecipeStockCalculator
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.model.Product
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.domain.RecipeStockCalculator
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -12,10 +12,6 @@ import javax.inject.Singleton
 class ProductAvailabilitySyncer @Inject constructor(
     private val firestore: FirebaseFirestore
 ) {
-    /**
-     * Recomputes `isAvailable` for all non-deleted products that define a recipe,
-     * committing batch updates only for products whose availability actually changed.
-     */
     suspend fun syncAll(): Result<Unit> = runCatching {
         val productsSnapshot = firestore.collection(FirestoreCollections.PRODUCTS)
             .whereEqualTo("isDeleted", false)

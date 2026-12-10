@@ -1,10 +1,10 @@
-package com.team.cafepos.feature.menu_inventory.ui.inventory
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.inventory
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.team.cafepos.core.model.StockLog
-import com.team.cafepos.feature.menu_inventory.data.StockLogRepository
+import com.example.coffeeshopmanagementsystem.core.model.StockLog
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.StockLogRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.data
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.data
 
 internal object FirestoreCollections {
     const val CATEGORIES = "categories"

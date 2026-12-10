@@ -1,16 +1,18 @@
-package com.team.cafepos.feature.menu_inventory.ui.product
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.product
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.team.cafepos.core.model.Category
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.model.Product
-import com.team.cafepos.core.model.ProductOption
-import com.team.cafepos.core.model.RecipeItem
-import com.team.cafepos.feature.menu_inventory.data.CategoryRepository
-import com.team.cafepos.feature.menu_inventory.data.IngredientRepository
-import com.team.cafepos.feature.menu_inventory.data.ProductRepository
+import com.example.coffeeshopmanagementsystem.core.model.Category
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.model.Product
+import com.example.coffeeshopmanagementsystem.core.model.ProductOption
+import com.example.coffeeshopmanagementsystem.core.model.ProductSize
+import com.example.coffeeshopmanagementsystem.core.model.RecipeItem
+import com.example.coffeeshopmanagementsystem.core.model.Topping
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.CategoryRepository
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.IngredientRepository
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,8 +30,8 @@ data class ProductEditUiState(
     val categoryId: String = "",
     val basePriceText: String = "",
     val imageUrl: String = "",
-    val sizes: List<ProductOption> = emptyList(),
-    val toppings: List<ProductOption> = emptyList(),
+    val sizes: List<ProductSize> = emptyList(),
+    val toppings: List<Topping> = emptyList(),
     val recipe: List<RecipeItem> = emptyList(),
     val isAvailable: Boolean = true,
     val categories: List<Category> = emptyList(),
@@ -160,7 +162,7 @@ class ProductEditViewModel @Inject constructor(
         val trimmed = name.trim()
         _uiState.update { state ->
             val updated = state.sizes.filterNot { it.name.equals(trimmed, ignoreCase = true) } +
-                ProductOption(name = trimmed, extraPrice = extraPrice)
+                ProductSize(name = trimmed, extraPrice = extraPrice)
             state.copy(sizes = updated)
         }
     }
@@ -180,7 +182,7 @@ class ProductEditViewModel @Inject constructor(
         val trimmed = name.trim()
         _uiState.update { state ->
             val updated = state.toppings.filterNot { it.name.equals(trimmed, ignoreCase = true) } +
-                ProductOption(name = trimmed, extraPrice = extraPrice)
+                Topping(name = trimmed, extraPrice = extraPrice)
             state.copy(toppings = updated)
         }
     }
@@ -201,7 +203,6 @@ class ProductEditViewModel @Inject constructor(
             val updated = state.recipe.filterNot { it.ingredientId == ingredient.ingredientId } +
                 RecipeItem(
                     ingredientId = ingredient.ingredientId,
-                    ingredientName = ingredient.name,
                     quantityRequired = quantity
                 )
             state.copy(recipe = updated)

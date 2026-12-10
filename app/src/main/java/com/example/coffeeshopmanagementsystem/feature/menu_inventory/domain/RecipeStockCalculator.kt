@@ -1,13 +1,9 @@
-package com.team.cafepos.feature.menu_inventory.domain
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.domain
 
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.model.OrderItem
-import com.team.cafepos.core.model.Product
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.model.OrderItem
+import com.example.coffeeshopmanagementsystem.core.model.Product
 
-/**
- * Pure domain calculator for recipe aggregation, stock availability, and low-stock checks.
- * Per project schema, each product has one fixed recipe regardless of size or toppings.
- */
 object RecipeStockCalculator {
 
     fun aggregateRequiredIngredients(

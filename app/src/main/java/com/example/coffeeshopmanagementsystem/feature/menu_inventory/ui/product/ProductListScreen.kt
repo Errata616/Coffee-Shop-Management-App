@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.ui.product
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.product
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,10 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.team.cafepos.core.model.Product
-import com.team.cafepos.core.theme.ErrorRed
-import com.team.cafepos.core.theme.MintAvailable
-import com.team.cafepos.core.utils.CurrencyFormatter
+import com.example.coffeeshopmanagementsystem.core.model.Product
+import com.example.coffeeshopmanagementsystem.core.theme.ErrorRed
+import com.example.coffeeshopmanagementsystem.core.theme.MintAvailable
+import com.example.coffeeshopmanagementsystem.core.utils.CurrencyFormatter
 
 @Composable
 fun ProductListRoute(

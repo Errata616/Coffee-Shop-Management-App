@@ -1,8 +1,8 @@
-package com.team.cafepos.feature.menu_inventory.data
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.data
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import com.team.cafepos.core.model.StockLog
+import com.example.coffeeshopmanagementsystem.core.model.StockLog
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow

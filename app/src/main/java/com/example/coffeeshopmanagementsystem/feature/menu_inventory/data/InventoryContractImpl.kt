@@ -1,15 +1,15 @@
-package com.team.cafepos.feature.menu_inventory.data
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.data
 
 import com.google.firebase.firestore.FirebaseFirestore
-import com.team.cafepos.core.domain.InventoryContract
-import com.team.cafepos.core.domain.NotificationContract
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.model.OrderItem
-import com.team.cafepos.core.model.Product
-import com.team.cafepos.core.model.StockLog
-import com.team.cafepos.core.model.StockLogType
-import com.team.cafepos.core.utils.QuantityFormatter
-import com.team.cafepos.feature.menu_inventory.domain.RecipeStockCalculator
+import com.example.coffeeshopmanagementsystem.core.domain.InventoryContract
+import com.example.coffeeshopmanagementsystem.core.domain.NotificationContract
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.model.OrderItem
+import com.example.coffeeshopmanagementsystem.core.model.Product
+import com.example.coffeeshopmanagementsystem.core.model.StockLog
+import com.example.coffeeshopmanagementsystem.core.model.StockLogType
+import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.domain.RecipeStockCalculator
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -57,7 +57,6 @@ class InventoryContractImpl @Inject constructor(
             ?: "Trừ theo đơn hàng"
 
         firestore.runTransaction { transaction ->
-            // 1. READ-ALL-FIRST: đọc toàn bộ document nguyên liệu trước khi ghi
             val currentIngredients = mutableMapOf<String, Ingredient>()
             for (ingredientId in requiredByIngredient.keys) {
                 val docRef = firestore.collection(FirestoreCollections.INGREDIENTS).document(ingredientId)
@@ -67,7 +66,6 @@ class InventoryContractImpl @Inject constructor(
                 }
             }
 
-            // 2. WRITE-ALL-AFTER: cập nhật tồn kho và ghi stock_logs
             lowStockAlerts.clear()
             for ((ingredientId, requiredAmount) in requiredByIngredient) {
                 val current = currentIngredients[ingredientId] ?: continue

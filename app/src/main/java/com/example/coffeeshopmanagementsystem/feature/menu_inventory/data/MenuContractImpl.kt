@@ -1,8 +1,8 @@
-package com.team.cafepos.feature.menu_inventory.data
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.data
 
-import com.team.cafepos.core.domain.MenuContract
-import com.team.cafepos.core.model.Category
-import com.team.cafepos.core.model.Product
+import com.example.coffeeshopmanagementsystem.core.domain.MenuContract
+import com.example.coffeeshopmanagementsystem.core.model.Category
+import com.example.coffeeshopmanagementsystem.core.model.Product
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton

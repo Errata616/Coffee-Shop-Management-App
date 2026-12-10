@@ -1,4 +1,4 @@
-package com.team.cafepos.feature.menu_inventory.ui.inventory
+package com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.inventory
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,13 +54,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.team.cafepos.core.model.Ingredient
-import com.team.cafepos.core.theme.ErrorRed
-import com.team.cafepos.core.theme.MintAvailable
-import com.team.cafepos.core.theme.WarningAmber
-import com.team.cafepos.core.utils.DateUtils
-import com.team.cafepos.core.utils.QuantityFormatter
-import com.team.cafepos.feature.menu_inventory.domain.RecipeStockCalculator
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.theme.ErrorRed
+import com.example.coffeeshopmanagementsystem.core.theme.MintAvailable
+import com.example.coffeeshopmanagementsystem.core.theme.WarningAmber
+import com.example.coffeeshopmanagementsystem.core.utils.DateUtils
+import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.domain.RecipeStockCalculator
 
 @Composable
 fun IngredientRoute(
