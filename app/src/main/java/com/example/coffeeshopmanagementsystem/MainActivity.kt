@@ -5,47 +5,46 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
+import com.example.coffeeshopmanagementsystem.feature.auth_order.ui.login.LoginScreen
+import com.example.coffeeshopmanagementsystem.feature.auth_order.ui.table.TableMapScreen
+import com.example.coffeeshopmanagementsystem.feature.auth_order.ui.order.OrderScreen
+import com.example.coffeeshopmanagementsystem.feature.auth_order.ui.order.CartScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                    ) {
-                        Greeting("Jetpack Compose & Material Design 3")
-                    }
+            CoffeeShopManagementSystemTheme {
+                var currentScreen by remember { mutableStateOf("login") }
+                var selectedTableName by remember { mutableStateOf("Bàn 01") }
+
+                when (currentScreen) {
+                    "login" -> LoginScreen(
+                        onLoginSuccess = { currentScreen = "table_map" }
+                    )
+                    "table_map" -> TableMapScreen(
+                        onTableClick = { table ->
+                            selectedTableName = table.name
+                            currentScreen = "order"
+                        },
+                        onManageTablesClick = {
+                            // Can navigate to table management if needed
+                        }
+                    )
+                    "order" -> OrderScreen(
+                        tableName = selectedTableName,
+                        onCartClick = { currentScreen = "cart" }
+                    )
+                    "cart" -> CartScreen(
+                        tableName = selectedTableName,
+                        onCheckoutSuccess = { currentScreen = "table_map" }
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Welcome to $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MaterialTheme {
-        Greeting("Coffee Shop Management")
     }
 }
