@@ -16,9 +16,12 @@ class FakePromotionContract : PromotionContract {
         if (upperCode == "GIAM20" && subTotal >= 50000.0) {
             val discount = subTotal * 0.2
             return Result.success(PromotionDiscountResult(promotionCode = upperCode, discountAmount = discount))
-        } else if (upperCode == "GIAM50K" && subTotal >= 100000.0) {
+        }
+
+        else if (upperCode == "GIAM50K" && subTotal >= 100000.0) {
             return Result.success(PromotionDiscountResult(promotionCode = upperCode, discountAmount = 50000.0))
         }
+
         return Result.failure(Exception("Mã giảm giá không hợp lệ hoặc chưa đạt giá trị tối thiểu đơn hàng!"))
     }
 

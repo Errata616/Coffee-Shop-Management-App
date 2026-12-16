@@ -76,7 +76,8 @@ fun CartScreen(
                 }
             }
         }
-    ) { paddingValues ->
+    ) {
+        paddingValues ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -134,7 +135,9 @@ fun CartScreen(
                                     if (promoCode.trim().uppercase() == "GIAM20") {
                                         discountAmount = subTotal * 0.2
                                         discountMessage = "Áp dụng mã GIAM20 thành công (-20%)!"
-                                    } else {
+                                    }
+
+                                    else {
                                         discountMessage = "Mã giảm giá không hợp lệ!"
                                         discountAmount = 0.0
                                     }
