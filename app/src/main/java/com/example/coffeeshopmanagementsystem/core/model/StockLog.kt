@@ -5,15 +5,8 @@ data class StockLog(
     val ingredientId: String = "",
     val ingredientName: String = "",
     val changeAmount: Double = 0.0,
-    val type: String = "",
+    val type: String = "IMPORT", // "IMPORT" | "ORDER_DEDUCT" | "MANUAL_ADJUST" | "SPOILAGE"
     val note: String = "",
     val actorId: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = 0L
 )
-
-object StockLogType {
-    const val IMPORT = "IMPORT"
-    const val SPOILAGE = "SPOILAGE"
-    const val MANUAL_ADJUST = "MANUAL_ADJUST"
-    const val ORDER_DEDUCT = "ORDER_DEDUCT"
-}
