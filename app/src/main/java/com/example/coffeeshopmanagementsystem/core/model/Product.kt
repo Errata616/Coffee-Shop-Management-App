@@ -2,11 +2,6 @@ package com.example.coffeeshopmanagementsystem.core.model
 
 import com.google.firebase.firestore.PropertyName
 
-data class ProductOption(
-    val name: String = "",
-    val extraPrice: Double = 0.0
-)
-
 data class RecipeItem(
     val ingredientId: String = "",
     val ingredientName: String = "",

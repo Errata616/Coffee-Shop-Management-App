@@ -50,9 +50,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.coffeeshopmanagementsystem.core.model.OrderItem
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.data.KitchenPaymentConstants
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.util.KitchenPaymentFormatters
 
@@ -74,6 +76,7 @@ fun KitchenRoute(
         onSelectTab = viewModel::onSelectTab,
         onStartPreparing = viewModel::onStartPreparing,
         onMarkDone = viewModel::onMarkDone,
+        onMarkServed = viewModel::onMarkServed,
         onDismissError = viewModel::onDismissError,
         onDismissInfo = viewModel::onDismissInfo
     )
@@ -87,6 +90,7 @@ fun KitchenScreen(
     onSelectTab: (KitchenTab) -> Unit,
     onStartPreparing: (String) -> Unit,
     onMarkDone: (String) -> Unit,
+    onMarkServed: (String) -> Unit,
     onDismissError: () -> Unit,
     onDismissInfo: () -> Unit,
     modifier: Modifier = Modifier
@@ -198,7 +202,8 @@ fun KitchenScreen(
                                 item = item,
                                 isUpdating = item.itemId in uiState.updatingItemIds,
                                 onStartPreparing = { onStartPreparing(item.itemId) },
-                                onMarkDone = { onMarkDone(item.itemId) }
+                                onMarkDone = { onMarkDone(item.itemId) },
+                                onMarkServed = { onMarkServed(item.itemId) }
                             )
                         }
                     }
@@ -245,7 +250,8 @@ private fun KitchenTicketCard(
     item: OrderItem,
     isUpdating: Boolean,
     onStartPreparing: () -> Unit,
-    onMarkDone: () -> Unit
+    onMarkDone: () -> Unit,
+    onMarkServed: () -> Unit
 ) {
     val elapsedMinutes = KitchenPaymentFormatters.elapsedMinutes(item.createdAt)
     val isUrgent = item.prepStatus != KitchenPaymentConstants.PREP_STATUS_DONE && elapsedMinutes >= 10L
@@ -439,22 +445,49 @@ private fun KitchenTicketCard(
                 }
 
                 KitchenPaymentConstants.PREP_STATUS_DONE -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = DoneColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "Đã pha xong",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = DoneColor
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = DoneColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "Đã pha xong, sẵn sàng phục vụ",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = DoneColor
+                            )
+                        }
+
+                        Button(
+                            onClick = onMarkServed,
+                            enabled = !isUpdating,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
+                            if (isUpdating) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = Color.White
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Đang cập nhật...")
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Đã phục vụ bàn")
+                            }
+                        }
                     }
                 }
             }
@@ -466,4 +499,33 @@ private fun emptyMessageForTab(tab: KitchenTab): String = when (tab) {
     KitchenTab.PENDING -> "Không có món nào đang chờ pha"
     KitchenTab.PREPARING -> "Chưa có món nào đang pha chế"
     KitchenTab.DONE -> "Chưa có món nào hoàn thành"
+}
+
+@Preview(showBackground = true)
+@Composable
+fun KitchenScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        KitchenScreen(
+            uiState = KitchenUiState(
+                isLoading = false,
+                pendingItems = listOf(
+                    OrderItem(
+                        itemId = "ITEM001",
+                        orderId = "ORD001",
+                        productName = "Cà phê sữa đá",
+                        quantity = 2,
+                        sizeName = "M",
+                        tableName = "Bàn 01",
+                        prepStatus = KitchenPaymentConstants.PREP_STATUS_PENDING
+                    )
+                )
+            ),
+            onSelectTab = {},
+            onStartPreparing = {},
+            onMarkDone = {},
+            onMarkServed = {},
+            onDismissError = {},
+            onDismissInfo = {}
+        )
+    }
 }

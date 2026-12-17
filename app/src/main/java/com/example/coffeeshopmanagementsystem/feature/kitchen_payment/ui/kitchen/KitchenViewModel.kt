@@ -63,13 +63,14 @@ class KitchenViewModel @Inject constructor(
                     }
                 }
                 .collect { allItems ->
-                    val pending = allItems
+                    val activeItems = allItems.filter { it.prepStatus != KitchenPaymentConstants.PREP_STATUS_SERVED }
+                    val pending = activeItems
                         .filter { it.prepStatus == KitchenPaymentConstants.PREP_STATUS_PENDING }
                         .sortedBy { it.createdAt }
-                    val preparing = allItems
+                    val preparing = activeItems
                         .filter { it.prepStatus == KitchenPaymentConstants.PREP_STATUS_PREPARING }
                         .sortedBy { it.createdAt }
-                    val done = allItems
+                    val done = activeItems
                         .filter { it.prepStatus == KitchenPaymentConstants.PREP_STATUS_DONE }
                         .sortedByDescending { it.createdAt }
 
@@ -102,6 +103,14 @@ class KitchenViewModel @Inject constructor(
             itemId = itemId,
             targetStatus = KitchenPaymentConstants.PREP_STATUS_DONE,
             successMessage = "Đã hoàn thành món và báo phục vụ."
+        )
+    }
+
+    fun onMarkServed(itemId: String) {
+        transitionStatus(
+            itemId = itemId,
+            targetStatus = KitchenPaymentConstants.PREP_STATUS_SERVED,
+            successMessage = "Đã phục vụ món cho khách tại bàn!"
         )
     }
 

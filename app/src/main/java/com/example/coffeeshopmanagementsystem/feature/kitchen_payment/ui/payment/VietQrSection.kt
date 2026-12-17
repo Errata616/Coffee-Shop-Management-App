@@ -35,8 +35,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.util.KitchenPaymentFormatters
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.util.VietQrAccountConfig
 
@@ -183,6 +185,19 @@ private fun QrInfoRow(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (highlight) FontWeight.Bold else FontWeight.Medium,
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun VietQrSectionPreview() {
+    CoffeeShopManagementSystemTheme {
+        VietQrSection(
+            qrImageUrl = "",
+            amount = 60000.0,
+            orderCode = "HD-001",
+            accountConfig = VietQrAccountConfig()
         )
     }
 }

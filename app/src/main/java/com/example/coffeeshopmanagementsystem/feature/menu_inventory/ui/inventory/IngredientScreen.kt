@@ -51,10 +51,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.core.theme.ErrorRed
 import com.example.coffeeshopmanagementsystem.core.theme.MintAvailable
 import com.example.coffeeshopmanagementsystem.core.theme.WarningAmber
@@ -361,4 +363,35 @@ private fun IngredientEditDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun IngredientScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        IngredientScreen(
+            uiState = IngredientUiState(
+                isLoading = false,
+                ingredients = listOf(
+                    Ingredient(
+                        ingredientId = "ING001",
+                        name = "Cà phê hạt",
+                        unit = "g",
+                        stockQuantity = 5000.0,
+                        minThreshold = 1000.0
+                    )
+                )
+            ),
+            onBack = {},
+            onAdjustStock = {},
+            onOpenStockLogs = {},
+            onSearchQueryChange = {},
+            onToggleOnlyLowStock = {},
+            onOpenAdd = {},
+            onOpenEdit = {},
+            onDismissEdit = {},
+            onSaveIngredient = { _, _, _, _ -> },
+            onClearMessages = {}
+        )
+    }
 }

@@ -2,7 +2,7 @@ package com.example.coffeeshopmanagementsystem.feature.kitchen_payment.data
 
 import com.example.coffeeshopmanagementsystem.core.domain.InventoryContract
 import com.example.coffeeshopmanagementsystem.core.domain.PromotionContract
-import com.example.coffeeshopmanagementsystem.core.domain.PromotionDiscountResult
+import com.example.coffeeshopmanagementsystem.core.model.PromotionDiscountResult
 import com.example.coffeeshopmanagementsystem.core.domain.ShiftContract
 import com.example.coffeeshopmanagementsystem.core.model.Order
 import com.example.coffeeshopmanagementsystem.core.model.OrderItem
@@ -368,7 +368,6 @@ class PaymentRepository @Inject constructor(
     fun observePaidOrders(): Flow<List<Order>> = callbackFlow {
         val listener = firestore.collection(KitchenPaymentConstants.COLLECTION_ORDERS)
             .whereEqualTo("status", KitchenPaymentConstants.ORDER_STATUS_PAID)
-            .orderBy("paidAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     close(error)
@@ -380,6 +379,7 @@ class PaymentRepository @Inject constructor(
                             if (order.orderId.isBlank()) order.copy(orderId = doc.id) else order
                         }
                     }
+                    ?.sortedByDescending { it.paidAt ?: it.createdAt }
                     ?: emptyList()
                 trySend(orders)
             }

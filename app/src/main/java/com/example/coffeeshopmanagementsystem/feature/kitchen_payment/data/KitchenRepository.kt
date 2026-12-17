@@ -88,7 +88,8 @@ class KitchenRepository @Inject constructor(
             return Result.failure(IllegalArgumentException("Mã món không hợp lệ."))
         }
         if (targetStatus != KitchenPaymentConstants.PREP_STATUS_PREPARING &&
-            targetStatus != KitchenPaymentConstants.PREP_STATUS_DONE
+            targetStatus != KitchenPaymentConstants.PREP_STATUS_DONE &&
+            targetStatus != KitchenPaymentConstants.PREP_STATUS_SERVED
         ) {
             return Result.failure(IllegalArgumentException("Trạng thái pha chế không hợp lệ."))
         }
@@ -139,7 +140,9 @@ class KitchenRepository @Inject constructor(
             KitchenPaymentConstants.PREP_STATUS_PREPARING ->
                 currentStatus == KitchenPaymentConstants.PREP_STATUS_PENDING
             KitchenPaymentConstants.PREP_STATUS_DONE ->
-                currentStatus == KitchenPaymentConstants.PREP_STATUS_PREPARING
+                currentStatus == KitchenPaymentConstants.PREP_STATUS_PREPARING || currentStatus == KitchenPaymentConstants.PREP_STATUS_PENDING
+            KitchenPaymentConstants.PREP_STATUS_SERVED ->
+                true // Staff can serve any prepared or ready item
             else -> false
         }
         if (!isValid) {

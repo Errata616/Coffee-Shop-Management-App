@@ -11,4 +11,8 @@ object DateUtils {
         if (timestamp <= 0L) return ""
         return dateFormat.format(Date(timestamp))
     }
+
+    fun formatDateTime(timestamp: Long): String {
+        return formatTimestamp(timestamp)
+    }
 }

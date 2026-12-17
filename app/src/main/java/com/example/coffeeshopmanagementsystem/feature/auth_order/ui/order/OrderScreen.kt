@@ -4,25 +4,44 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.core.utils.CurrencyFormatter
 import com.example.coffeeshopmanagementsystem.core.utils.SeedData
+import com.example.coffeeshopmanagementsystem.feature.auth_order.data.CartRepository
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.CategoryRepository
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.ProductRepository
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderScreen(
+    categoryRepository: CategoryRepository? = null,
+    productRepository: ProductRepository? = null,
+    cartRepository: CartRepository? = null,
     tableName: String = "Bàn 01",
-    onCartClick: () -> Unit = {}
+    onCartClick: () -> Unit = {},
+    onBackClick: () -> Unit = {}
 ) {
-    val categories = SeedData.initialCategories
-    val products = SeedData.initialProducts
+    val observedCategories by categoryRepository?.observeActiveCategories()?.collectAsState(initial = SeedData.initialCategories)
+        ?: remember { mutableStateOf(SeedData.initialCategories) }
+    val observedProducts by productRepository?.observeAvailableProducts()?.collectAsState(initial = SeedData.initialProducts)
+        ?: remember { mutableStateOf(SeedData.initialProducts) }
+    val cartItems by cartRepository?.cartItems?.collectAsState() ?: remember { mutableStateOf(emptyList()) }
+
+    val categories = if (observedCategories.isNotEmpty()) observedCategories else SeedData.initialCategories
+    val products = if (observedProducts.isNotEmpty()) observedProducts else SeedData.initialProducts
+
     var selectedCategoryId by remember { mutableStateOf(categories.firstOrNull()?.categoryId ?: "") }
-    var cartCount by remember { mutableStateOf(2) }
+    
+    val cartCount = cartItems.sumOf { it.quantity }
+    val cartTotal = cartItems.sumOf { it.totalPrice }
 
     val filteredProducts = products.filter { it.categoryId == selectedCategoryId }
 
@@ -30,6 +49,11 @@ fun OrderScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Gọi món - $tableName") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                    }
+                },
                 actions = {
                     BadgedBox(
                         badge = {
@@ -63,10 +87,13 @@ fun OrderScreen(
                 ) {
                     Column {
                         Text(text = "Đã chọn: $cartCount món", style = MaterialTheme.typography.bodyMedium)
-                        Text(text = "Tạm tính: ${CurrencyFormatter.formatVnd(60000.0)}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(text = "Tạm tính: ${CurrencyFormatter.formatVnd(cartTotal)}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     }
 
-                    Button(onClick = onCartClick) {
+                    Button(
+                        onClick = onCartClick,
+                        enabled = cartCount > 0
+                    ) {
                         Text("Xem giỏ hàng")
                     }
                 }
@@ -120,7 +147,9 @@ fun OrderScreen(
                             }
 
                             Button(
-                                onClick = { cartCount++ }
+                                onClick = {
+                                    cartRepository?.addItem(product)
+                                }
                             ) {
                                 Text("Thêm")
                             }
@@ -129,5 +158,13 @@ fun OrderScreen(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OrderScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        OrderScreen()
     }
 }

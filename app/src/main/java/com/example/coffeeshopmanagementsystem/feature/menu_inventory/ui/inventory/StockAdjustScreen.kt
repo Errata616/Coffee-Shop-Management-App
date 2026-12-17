@@ -34,10 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.coffeeshopmanagementsystem.core.model.Ingredient
 import com.example.coffeeshopmanagementsystem.core.model.StockLogType
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 
 @Composable
@@ -223,5 +226,29 @@ fun StockAdjustScreen(
                 Text(if (uiState.isSubmitting) "Đang xử lý..." else "Xác nhận cập nhật kho")
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StockAdjustScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        StockAdjustScreen(
+            uiState = StockAdjustUiState(
+                isLoading = false,
+                ingredient = Ingredient(
+                    ingredientId = "ING001",
+                    name = "Cà phê hạt",
+                    unit = "g",
+                    stockQuantity = 5000.0
+                )
+            ),
+            onBack = {},
+            onTypeSelect = {},
+            onAmountChange = {},
+            onNoteChange = {},
+            onSubmit = {},
+            onClearError = {}
+        )
     }
 }

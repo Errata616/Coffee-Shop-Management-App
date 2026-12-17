@@ -54,11 +54,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.coffeeshopmanagementsystem.core.model.Product
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.core.theme.ErrorRed
 import com.example.coffeeshopmanagementsystem.core.theme.MintAvailable
 import com.example.coffeeshopmanagementsystem.core.utils.CurrencyFormatter
@@ -349,5 +351,38 @@ private fun ProductItemCard(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProductListScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        ProductListScreen(
+            uiState = ProductListUiState(
+                isLoading = false,
+                products = listOf(
+                    Product(
+                        productId = "PROD001",
+                        categoryId = "CAT001",
+                        name = "Cà phê sữa đá",
+                        basePrice = 30000.0,
+                        isAvailable = true
+                    )
+                )
+            ),
+            onBack = {},
+            onNavigateCategories = {},
+            onCreateProduct = {},
+            onEditProduct = {},
+            onSearchQueryChange = {},
+            onSelectCategory = {},
+            onSelectAvailability = {},
+            onToggleAvailability = { _, _ -> },
+            onRequestDelete = {},
+            onDismissDelete = {},
+            onConfirmDelete = {},
+            onClearMessages = {}
+        )
     }
 }

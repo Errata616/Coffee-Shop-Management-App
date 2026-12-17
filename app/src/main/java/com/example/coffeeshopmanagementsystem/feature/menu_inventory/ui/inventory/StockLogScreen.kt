@@ -30,11 +30,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.coffeeshopmanagementsystem.core.model.StockLog
 import com.example.coffeeshopmanagementsystem.core.model.StockLogType
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.core.theme.ErrorRed
 import com.example.coffeeshopmanagementsystem.core.theme.MintAvailable
 import com.example.coffeeshopmanagementsystem.core.utils.DateUtils
@@ -181,5 +183,28 @@ private fun StockLogCard(log: StockLog) {
                 color = deltaColor
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StockLogScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        StockLogScreen(
+            uiState = StockLogUiState(
+                isLoading = false,
+                logs = listOf(
+                    StockLog(
+                        logId = "LOG001",
+                        ingredientName = "Cà phê hạt",
+                        type = StockLogType.IMPORT,
+                        changeAmount = 5000.0,
+                        note = "Nhập kho đợt 1"
+                    )
+                )
+            ),
+            onBack = {},
+            onSelectTypeFilter = {}
+        )
     }
 }

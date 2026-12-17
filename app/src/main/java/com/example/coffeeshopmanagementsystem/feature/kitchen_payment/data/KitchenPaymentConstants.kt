@@ -28,6 +28,7 @@ internal object KitchenPaymentConstants {
     const val PREP_STATUS_PENDING = "PENDING"
     const val PREP_STATUS_PREPARING = "PREPARING"
     const val PREP_STATUS_DONE = "DONE"
+    const val PREP_STATUS_SERVED = "SERVED"
     const val PREP_STATUS_CANCELLED = "CANCELLED"
 
     // Notification Constants

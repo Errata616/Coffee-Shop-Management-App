@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "81248417793",
+    "project_id": "coffeshopmanagementsystem",
+    "storage_bucket": "coffeshopmanagementsystem.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:81248417793:android:ef7f6c1b14c9e997eca800",
+        "android_client_info": {
+          "package_name": "com.example.coffeeshopmanagementsystem"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvbAH6Qs85DBhSl2eA_Dwjxnnvv9yXFMI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

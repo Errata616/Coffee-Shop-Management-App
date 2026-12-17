@@ -55,11 +55,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.coffeeshopmanagementsystem.core.model.Order
 import com.example.coffeeshopmanagementsystem.core.model.OrderItem
 import com.example.coffeeshopmanagementsystem.core.model.Promotion
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.data.KitchenPaymentConstants
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.util.KitchenPaymentFormatters
 import java.io.File
@@ -817,4 +819,46 @@ private fun PaymentSuccessDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CheckoutScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        CheckoutScreen(
+            uiState = CheckoutUiState(
+                isLoading = false,
+                order = Order(
+                    orderId = "ORD001",
+                    orderNumber = "HD-001",
+                    tableName = "Bàn 01",
+                    subTotal = 60000.0,
+                    finalTotal = 60000.0
+                ),
+                billedItems = listOf(
+                    OrderItem(
+                        itemId = "ITEM001",
+                        orderId = "ORD001",
+                        productName = "Cà phê sữa đá",
+                        quantity = 2,
+                        unitPrice = 30000.0
+                    )
+                ),
+                subTotal = 60000.0
+            ),
+            onNavigateBack = {},
+            onPromotionCodeChanged = {},
+            onSelectPromotionSuggestion = {},
+            onApplyPromotion = {},
+            onClearPromotion = {},
+            onSelectPaymentMethod = {},
+            onCashReceivedChanged = {},
+            onQuickCashSelected = {},
+            onConfirmPayment = {},
+            onExportPdf = {},
+            onFinishAfterPayment = {},
+            onDismissError = {},
+            onDismissInfo = {}
+        )
+    }
 }

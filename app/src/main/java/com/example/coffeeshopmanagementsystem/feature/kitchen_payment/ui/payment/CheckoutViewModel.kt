@@ -2,7 +2,7 @@ package com.example.coffeeshopmanagementsystem.feature.kitchen_payment.ui.paymen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.coffeeshopmanagementsystem.core.domain.PromotionDiscountResult
+import com.example.coffeeshopmanagementsystem.core.model.PromotionDiscountResult
 import com.example.coffeeshopmanagementsystem.core.model.Order
 import com.example.coffeeshopmanagementsystem.core.model.OrderItem
 import com.example.coffeeshopmanagementsystem.core.model.Promotion

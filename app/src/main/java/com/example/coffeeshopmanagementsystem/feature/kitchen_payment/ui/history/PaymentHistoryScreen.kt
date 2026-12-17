@@ -53,10 +53,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.coffeeshopmanagementsystem.core.model.Order
 import com.example.coffeeshopmanagementsystem.core.model.OrderItem
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.data.KitchenPaymentConstants
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.util.KitchenPaymentFormatters
 import java.io.File
@@ -530,4 +532,37 @@ private fun InvoiceDetailDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PaymentHistoryScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        PaymentHistoryScreen(
+            uiState = PaymentHistoryUiState(
+                isLoading = false,
+                searchQuery = "",
+                filteredOrders = listOf(
+                    Order(
+                        orderId = "ORD001",
+                        orderNumber = "HD-001",
+                        tableName = "Bàn 01",
+                        staffName = "Thu ngân A",
+                        subTotal = 60000.0,
+                        finalTotal = 60000.0,
+                        paymentMethod = KitchenPaymentConstants.PAYMENT_METHOD_CASH,
+                        status = KitchenPaymentConstants.ORDER_STATUS_PAID
+                    )
+                )
+            ),
+            onSearchQueryChanged = {},
+            onSelectDateFilter = {},
+            onSelectMethodFilter = {},
+            onSelectOrder = {},
+            onDismissOrderDetail = {},
+            onExportSelectedOrderPdf = {},
+            onDismissError = {},
+            onDismissInfo = {}
+        )
+    }
 }
