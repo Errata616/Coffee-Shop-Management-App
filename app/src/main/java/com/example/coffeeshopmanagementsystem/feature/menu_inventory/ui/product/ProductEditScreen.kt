@@ -55,20 +55,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.coffeeshopmanagementsystem.core.model.Category
 import com.example.coffeeshopmanagementsystem.core.model.Ingredient
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.core.utils.CurrencyFormatter
 import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 
 @Composable
 fun ProductEditRoute(
     onBack: () -> Unit,
+    productId: String? = null,
     viewModel: ProductEditViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(productId) {
+        viewModel.initProduct(productId)
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.saveSuccess) {
@@ -557,4 +564,32 @@ private fun RecipeInputDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProductEditScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        ProductEditScreen(
+            uiState = ProductEditUiState(
+                isLoading = false,
+                name = "Cà phê sữa đá",
+                basePriceText = "30000"
+            ),
+            onBack = {},
+            onNameChange = {},
+            onCategorySelect = {},
+            onBasePriceChange = {},
+            onImageUrlChange = {},
+            onAvailabilityChange = {},
+            onAddSize = { _, _ -> },
+            onRemoveSize = {},
+            onAddTopping = { _, _ -> },
+            onRemoveTopping = {},
+            onAddRecipeItem = { _, _ -> },
+            onRemoveRecipeItem = {},
+            onSave = {},
+            onClearError = {}
+        )
+    }
 }

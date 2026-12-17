@@ -45,10 +45,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.coffeeshopmanagementsystem.core.model.Category
+import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 
 @Composable
 fun CategoryRoute(
@@ -279,4 +281,30 @@ private fun CategoryEditDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CategoryScreenPreview() {
+    CoffeeShopManagementSystemTheme {
+        CategoryScreen(
+            uiState = CategoryUiState(
+                isLoading = false,
+                categories = listOf(
+                    Category(categoryId = "CAT001", name = "Cà phê", sortOrder = 1, isActive = true),
+                    Category(categoryId = "CAT002", name = "Trà sữa", sortOrder = 2, isActive = true)
+                )
+            ),
+            onBack = {},
+            onOpenAdd = {},
+            onOpenEdit = {},
+            onDismissEdit = {},
+            onSaveCategory = { _, _, _ -> },
+            onToggleActive = { _, _ -> },
+            onRequestDelete = {},
+            onDismissDelete = {},
+            onConfirmDelete = {},
+            onClearMessages = {}
+        )
+    }
 }

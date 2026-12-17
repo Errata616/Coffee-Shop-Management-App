@@ -5,3 +5,6 @@ data class ProductOption(
     val name: String = "",
     val extraPrice: Double = 0.0
 )
+
+typealias ProductSize = ProductOption
+typealias Topping = ProductOption

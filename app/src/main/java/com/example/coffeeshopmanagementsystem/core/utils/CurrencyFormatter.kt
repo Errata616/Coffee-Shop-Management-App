@@ -4,12 +4,10 @@ import java.text.NumberFormat
 import java.util.Locale
 
 object CurrencyFormatter {
-    fun format(amount: Double): String {
-        val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
-        return formatter.format(amount)
-    }
+    private val vietnamLocale = Locale("vi", "VN")
+    private val currencyFormat = NumberFormat.getCurrencyInstance(vietnamLocale)
 
     fun formatVnd(amount: Double): String {
-        return format(amount)
+        return currencyFormat.format(amount)
     }
 }

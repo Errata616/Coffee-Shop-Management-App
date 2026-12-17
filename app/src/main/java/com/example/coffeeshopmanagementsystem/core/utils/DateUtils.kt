@@ -5,8 +5,14 @@ import java.util.Date
 import java.util.Locale
 
 object DateUtils {
+    private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("vi", "VN"))
+
+    fun formatTimestamp(timestamp: Long): String {
+        if (timestamp <= 0L) return ""
+        return dateFormat.format(Date(timestamp))
+    }
+
     fun formatDateTime(timestamp: Long): String {
-        val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-        return sdf.format(Date(timestamp))
+        return formatTimestamp(timestamp)
     }
 }

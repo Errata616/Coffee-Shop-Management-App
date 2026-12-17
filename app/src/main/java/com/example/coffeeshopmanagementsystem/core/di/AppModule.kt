@@ -5,6 +5,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.example.coffeeshopmanagementsystem.core.domain.InventoryContract
 import com.example.coffeeshopmanagementsystem.core.domain.MenuContract
 import com.example.coffeeshopmanagementsystem.core.domain.NotificationContract
+import com.example.coffeeshopmanagementsystem.core.domain.PromotionContract
+import com.example.coffeeshopmanagementsystem.core.domain.ShiftContract
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.CategoryRepository
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.CategoryRepositoryImpl
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.IngredientRepository
@@ -15,6 +17,8 @@ import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.Produc
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.ProductRepositoryImpl
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.StockLogRepository
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.StockLogRepositoryImpl
+import com.example.coffeeshopmanagementsystem.feature.shift_analytics.repository.PromotionRepository
+import com.example.coffeeshopmanagementsystem.feature.shift_analytics.repository.ShiftRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -49,6 +53,14 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMenuContract(impl: MenuContractImpl): MenuContract
+
+    @Binds
+    @Singleton
+    abstract fun bindPromotionContract(impl: PromotionRepository): PromotionContract
+
+    @Binds
+    @Singleton
+    abstract fun bindShiftContract(impl: ShiftRepository): ShiftContract
 }
 
 @Module

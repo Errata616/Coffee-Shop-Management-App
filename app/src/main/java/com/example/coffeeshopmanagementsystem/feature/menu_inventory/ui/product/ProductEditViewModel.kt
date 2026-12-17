@@ -50,7 +50,7 @@ class ProductEditViewModel @Inject constructor(
     private val ingredientRepository: IngredientRepository
 ) : ViewModel() {
 
-    private val editingProductId: String? = savedStateHandle.get<String>("productId")
+    private var editingProductId: String? = savedStateHandle.get<String>("productId")
         ?.takeIf { it.isNotBlank() }
 
     private val _uiState = MutableStateFlow(
@@ -64,9 +64,35 @@ class ProductEditViewModel @Inject constructor(
     init {
         loadReferenceData()
         if (editingProductId != null) {
-            loadProduct(editingProductId)
+            loadProduct(editingProductId!!)
         } else {
             _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    fun initProduct(productId: String?) {
+        val normalized = productId?.takeIf { it.isNotBlank() }
+        if (normalized == editingProductId && (_uiState.value.saveSuccess.not())) return
+        editingProductId = normalized
+        if (normalized != null) {
+            _uiState.update {
+                it.copy(
+                    productId = normalized,
+                    isEditMode = true,
+                    saveSuccess = false,
+                    errorMessage = null
+                )
+            }
+            loadProduct(normalized)
+        } else {
+            _uiState.update { state ->
+                ProductEditUiState(
+                    categoryId = state.categories.firstOrNull()?.categoryId ?: "",
+                    categories = state.categories,
+                    ingredients = state.ingredients,
+                    isLoading = false
+                )
+            }
         }
     }
 

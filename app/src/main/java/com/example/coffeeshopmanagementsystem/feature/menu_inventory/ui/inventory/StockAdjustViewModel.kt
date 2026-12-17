@@ -33,12 +33,22 @@ class StockAdjustViewModel @Inject constructor(
     private val firebaseAuth: FirebaseAuth
 ) : ViewModel() {
 
-    private val ingredientId: String = savedStateHandle.get<String>("ingredientId") ?: ""
+    private var ingredientId: String = savedStateHandle.get<String>("ingredientId") ?: ""
 
     private val _uiState = MutableStateFlow(StockAdjustUiState())
     val uiState: StateFlow<StockAdjustUiState> = _uiState.asStateFlow()
 
     init {
+        if (ingredientId.isNotBlank()) {
+            loadIngredient()
+        }
+    }
+
+    fun initIngredient(id: String) {
+        if (id.isBlank()) return
+        if (id == ingredientId && _uiState.value.ingredient != null && !_uiState.value.adjustSuccess) return
+        ingredientId = id
+        _uiState.value = StockAdjustUiState(isLoading = true)
         loadIngredient()
     }
 
