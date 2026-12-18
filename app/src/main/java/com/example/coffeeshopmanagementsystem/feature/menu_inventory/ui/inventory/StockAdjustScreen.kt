@@ -46,8 +46,15 @@ import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 @Composable
 fun StockAdjustRoute(
     onBack: () -> Unit,
+    ingredientId: String? = null,
     viewModel: StockAdjustViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(ingredientId) {
+        if (!ingredientId.isNullOrBlank()) {
+            viewModel.initIngredient(ingredientId)
+        }
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.adjustSuccess) {

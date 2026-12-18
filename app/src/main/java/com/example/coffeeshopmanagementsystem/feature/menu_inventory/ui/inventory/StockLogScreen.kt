@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +46,13 @@ import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 @Composable
 fun StockLogRoute(
     onBack: () -> Unit,
+    ingredientId: String? = null,
     viewModel: StockLogViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(ingredientId) {
+        viewModel.setIngredientFilter(ingredientId)
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     StockLogScreen(
         uiState = uiState,

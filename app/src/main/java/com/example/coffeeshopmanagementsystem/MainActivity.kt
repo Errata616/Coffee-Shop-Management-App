@@ -23,7 +23,7 @@ import com.example.coffeeshopmanagementsystem.feature.auth_order.ui.table.TableM
 import com.example.coffeeshopmanagementsystem.feature.auth_order.ui.user.UserManagementScreen
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.ui.history.PaymentHistoryRoute
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.ui.kitchen.KitchenRoute
-import com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.MenuInventoryHomeScreen
+import com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.MenuInventoryHomeRoute
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.category.CategoryRoute
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.inventory.IngredientRoute
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.ui.inventory.StockAdjustRoute
@@ -77,6 +77,8 @@ class MainActivity : ComponentActivity() {
                 val backStack = remember { mutableStateListOf("login") }
                 var selectedTableName by remember { mutableStateOf("Bàn 01") }
                 var selectedTableId by remember { mutableStateOf("t1") }
+                var selectedProductId by remember { mutableStateOf<String?>(null) }
+                var selectedIngredientId by remember { mutableStateOf<String?>(null) }
                 val snackbarHostState = remember { SnackbarHostState() }
 
                 val adminOnlyScreens = setOf(
@@ -193,11 +195,14 @@ class MainActivity : ComponentActivity() {
                             onBackClick = onBack
                         )
                         "user_management" -> UserManagementScreen(onBackClick = onBack)
-                        "menu_inventory" -> MenuInventoryHomeScreen(
+                        "menu_inventory" -> MenuInventoryHomeRoute(
                             onOpenCategories = { navigateAdmin("categories") },
                             onOpenProducts = { navigateAdmin("products") },
                             onOpenIngredients = { navigateAdmin("ingredients") },
-                            onOpenStockLogs = { navigateAdmin("stock_logs") },
+                            onOpenStockLogs = {
+                                selectedIngredientId = null
+                                navigateAdmin("stock_logs")
+                            },
                             onBackClick = onBack
                         )
 
@@ -205,19 +210,40 @@ class MainActivity : ComponentActivity() {
                         "products" -> ProductListRoute(
                             onBack = onBack,
                             onNavigateCategories = { navigateAdmin("categories") },
-                            onCreateProduct = { navigateAdmin("product_edit") },
-                            onEditProduct = { navigateAdmin("product_edit") }
+                            onCreateProduct = {
+                                selectedProductId = null
+                                navigateAdmin("product_edit")
+                            },
+                            onEditProduct = { productId ->
+                                selectedProductId = productId
+                                navigateAdmin("product_edit")
+                            }
                         )
 
-                        "product_edit" -> ProductEditRoute(onBack = onBack)
+                        "product_edit" -> ProductEditRoute(
+                            onBack = onBack,
+                            productId = selectedProductId
+                        )
                         "ingredients" -> IngredientRoute(
                             onBack = onBack,
-                            onAdjustStock = { navigateAdmin("stock_adjust") },
-                            onOpenStockLogs = { navigateAdmin("stock_logs") }
+                            onAdjustStock = { ingredientId ->
+                                selectedIngredientId = ingredientId
+                                navigateAdmin("stock_adjust")
+                            },
+                            onOpenStockLogs = { ingredientId ->
+                                selectedIngredientId = ingredientId
+                                navigateAdmin("stock_logs")
+                            }
                         )
 
-                        "stock_logs" -> StockLogRoute(onBack = onBack)
-                        "stock_adjust" -> StockAdjustRoute(onBack = onBack)
+                        "stock_logs" -> StockLogRoute(
+                            onBack = onBack,
+                            ingredientId = selectedIngredientId
+                        )
+                        "stock_adjust" -> StockAdjustRoute(
+                            onBack = onBack,
+                            ingredientId = selectedIngredientId
+                        )
                         "dashboard" -> DashboardScreen(
                             viewModel = hiltViewModel(),
                             onBackClick = onBack

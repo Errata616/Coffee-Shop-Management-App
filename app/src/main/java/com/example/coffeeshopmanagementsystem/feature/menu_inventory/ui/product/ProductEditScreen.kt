@@ -69,8 +69,13 @@ import com.example.coffeeshopmanagementsystem.core.utils.QuantityFormatter
 @Composable
 fun ProductEditRoute(
     onBack: () -> Unit,
+    productId: String? = null,
     viewModel: ProductEditViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(productId) {
+        viewModel.initProduct(productId)
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.saveSuccess) {
