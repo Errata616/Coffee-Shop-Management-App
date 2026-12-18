@@ -71,7 +71,9 @@ class MainActivity : ComponentActivity() {
                 val loginViewModel: LoginViewModel = hiltViewModel()
                 val loginState by loginViewModel.uiState.collectAsState()
                 val currentUser = loginState.loggedInUser
-                val isAdmin = currentUser?.role.equals("ADMIN", ignoreCase = true)
+                val role = currentUser?.role?.uppercase() ?: "STAFF"
+                val isAdmin = role == "ADMIN"
+                val isBarista = role == "BARISTA"
                 val backStack = remember { mutableStateListOf("login") }
                 var selectedTableName by remember { mutableStateOf("Bàn 01") }
                 var selectedTableId by remember { mutableStateOf("t1") }
@@ -93,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 val requestedScreen = backStack.lastOrNull() ?: "login"
                 val currentScreen = when {
                     currentUser == null -> "login"
+                    isBarista -> if (requestedScreen == "kitchen" || requestedScreen == "notifications" || requestedScreen == "open_shift") requestedScreen else "kitchen"
                     requestedScreen in adminOnlyScreens && !isAdmin -> "table_map"
                     else -> requestedScreen
                 }
@@ -126,7 +129,12 @@ class MainActivity : ComponentActivity() {
                             viewModel = loginViewModel,
                             onLoginUserSuccess = {
                                 backStack.clear()
-                                backStack.add("table_map")
+                                val r = loginViewModel.uiState.value.loggedInUser?.role?.uppercase() ?: "STAFF"
+                                if (r == "BARISTA") {
+                                    backStack.add("kitchen")
+                                } else {
+                                    backStack.add("table_map")
+                                }
                             }
                         )
 
@@ -135,7 +143,7 @@ class MainActivity : ComponentActivity() {
                             userRole = currentUser?.role ?: "STAFF",
                             userFullName = currentUser?.fullName.orEmpty(),
                             onTableClick = { table ->
-                                selectedTableName = table.name
+                                selectedTableName = if (table.areaName.isNotBlank()) "${table.name} - ${table.areaName}" else table.name
                                 selectedTableId = table.tableId
                                 navigate("order")
                             },
@@ -226,7 +234,16 @@ class MainActivity : ComponentActivity() {
                             onBackClick = onBack
                         )
 
-                        "kitchen" -> KitchenRoute(onNavigateBack = onBack)
+                        "kitchen" -> KitchenRoute(
+                            onNavigateBack = onBack,
+                            onNotificationsClick = { navigate("notifications") },
+                            onLogoutClick = {
+                                loginViewModel.signOut {
+                                    backStack.clear()
+                                    backStack.add("login")
+                                }
+                            }
+                        )
                         "payment_history" -> PaymentHistoryRoute(onNavigateBack = onBack)
                         "open_shift" -> OpenShiftScreen(
                             viewModel = hiltViewModel(),

@@ -43,7 +43,17 @@ class NotificationRepository @Inject constructor(
                 }
                 if (snapshot != null) {
                     val list = snapshot.documents.mapNotNull { it.toObject(Notification::class.java) }
-                    val filtered = list.filter { it.targetRole == "ALL" || it.targetRole == role }
+                    val defaultNotif = Notification(
+                        notificationId = "default_welcome",
+                        targetRole = "ALL",
+                        type = "ADMIN_NOTICE",
+                        title = "Hệ thống CafePOS đã sẵn sàng",
+                        message = "Chào mừng bạn đến với hệ thống quản lý quán cà phê CafePOS.",
+                        createdAt = System.currentTimeMillis() - 1000L
+                    )
+
+                    val combinedList = if (list.isEmpty()) listOf(defaultNotif) else list + defaultNotif
+                    val filtered = combinedList.filter { it.targetRole == "ALL" || it.targetRole.equals(role, ignoreCase = true) }
                         .sortedByDescending { it.createdAt }
                     trySend(filtered)
                 }

@@ -29,21 +29,29 @@ fun OrderScreen(
     onCartClick: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
-    val observedCategories by categoryRepository?.observeActiveCategories()?.collectAsState(initial = SeedData.initialCategories)
+    val observedCategories by categoryRepository?.observeActiveCategories()?.collectAsState(initial = emptyList())
         ?: remember { mutableStateOf(SeedData.initialCategories) }
-    val observedProducts by productRepository?.observeAvailableProducts()?.collectAsState(initial = SeedData.initialProducts)
+    val observedProducts by productRepository?.observeAvailableProducts()?.collectAsState(initial = emptyList())
         ?: remember { mutableStateOf(SeedData.initialProducts) }
     val cartItems by cartRepository?.cartItems?.collectAsState() ?: remember { mutableStateOf(emptyList()) }
 
+    // Use observed data if available, otherwise fallback to SeedData after initial load
     val categories = if (observedCategories.isNotEmpty()) observedCategories else SeedData.initialCategories
     val products = if (observedProducts.isNotEmpty()) observedProducts else SeedData.initialProducts
 
-    var selectedCategoryId by remember { mutableStateOf(categories.firstOrNull()?.categoryId ?: "") }
-    
+    var selectedCategoryId by remember { mutableStateOf("") }
+
+    LaunchedEffect(categories) {
+        if (selectedCategoryId.isBlank() || categories.none { it.categoryId == selectedCategoryId }) {
+            selectedCategoryId = categories.firstOrNull()?.categoryId ?: ""
+        }
+    }
+
     val cartCount = cartItems.sumOf { it.quantity }
     val cartTotal = cartItems.sumOf { it.totalPrice }
 
     val filteredProducts = products.filter { it.categoryId == selectedCategoryId }
+    val displayProducts = if (filteredProducts.isNotEmpty()) filteredProducts else products
 
     Scaffold(
         topBar = {
@@ -100,58 +108,69 @@ fun OrderScreen(
             }
         }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            ScrollableTabRow(
-                selectedTabIndex = categories.indexOfFirst { it.categoryId == selectedCategoryId }.coerceAtLeast(0),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                categories.forEach { category ->
-                    Tab(
-                        selected = selectedCategoryId == category.categoryId,
-                        onClick = { selectedCategoryId = category.categoryId },
-                        text = { Text(category.name) }
-                    )
-                }
-            }
-
-            LazyColumn(
+        if (categories.isEmpty() && products.isEmpty()) {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
             ) {
-                items(filteredProducts) { product ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = product.name, style = MaterialTheme.typography.titleMedium)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = CurrencyFormatter.formatVnd(product.basePrice),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                ScrollableTabRow(
+                    selectedTabIndex = categories.indexOfFirst { it.categoryId == selectedCategoryId }.coerceAtLeast(0),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    categories.forEach { category ->
+                        Tab(
+                            selected = selectedCategoryId == category.categoryId,
+                            onClick = { selectedCategoryId = category.categoryId },
+                            text = { Text(category.name) }
+                        )
+                    }
+                }
 
-                            Button(
-                                onClick = {
-                                    cartRepository?.addItem(product)
-                                }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(displayProducts) { product ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Thêm")
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(text = product.name, style = MaterialTheme.typography.titleMedium)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = CurrencyFormatter.formatVnd(product.basePrice),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+
+                                Button(
+                                    onClick = {
+                                        cartRepository?.addItem(product)
+                                    }
+                                ) {
+                                    Text("Thêm")
+                                }
                             }
                         }
                     }
