@@ -235,6 +235,7 @@ class MainActivity : ComponentActivity() {
                         )
 
                         "kitchen" -> KitchenRoute(
+                            userRole = currentUser?.role ?: "STAFF",
                             onNavigateBack = onBack,
                             onNotificationsClick = { navigate("notifications") },
                             onLogoutClick = {

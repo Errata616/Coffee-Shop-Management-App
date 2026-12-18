@@ -1,5 +1,6 @@
 package com.example.coffeeshopmanagementsystem.feature.shift_analytics.repository
 
+import com.example.coffeeshopmanagementsystem.core.domain.NotificationContract
 import com.example.coffeeshopmanagementsystem.core.model.Notification
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
@@ -12,19 +13,33 @@ import javax.inject.Singleton
 @Singleton
 class NotificationRepository @Inject constructor(
     private val firestore: FirebaseFirestore
-) : com.example.coffeeshopmanagementsystem.feature.shift_analytics.domain.NotificationContract {
+) : NotificationContract {
 
     private val notificationsCollection = firestore.collection("notifications")
 
-    override suspend fun sendNotification(targetRole: String, type: String, title: String, message: String): Result<Unit> {
+    override suspend fun sendNotification(
+        targetRole: String,
+        type: String,
+        title: String,
+        message: String
+    ): Result<Unit> {
+        val trimmedTitle = title.trim()
+        val trimmedMessage = message.trim()
+        if (trimmedTitle.isEmpty() || trimmedMessage.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Tiêu đề và nội dung thông báo không được để trống"))
+        }
+
+        val normalizedRole = targetRole.trim().uppercase().ifEmpty { "ALL" }
+        val normalizedType = type.trim().uppercase().ifEmpty { "ADMIN_NOTICE" }
+
         return try {
             val docRef = notificationsCollection.document()
             val notification = Notification(
                 notificationId = docRef.id,
-                targetRole = targetRole,
-                type = type,
-                title = title,
-                message = message,
+                targetRole = normalizedRole,
+                type = normalizedType,
+                title = trimmedTitle,
+                message = trimmedMessage,
                 createdAt = System.currentTimeMillis()
             )
             docRef.set(notification).await()
@@ -35,27 +50,21 @@ class NotificationRepository @Inject constructor(
     }
 
     fun observeNotifications(role: String): Flow<List<Notification>> = callbackFlow {
+        val normalizedRole = role.trim().uppercase().ifEmpty { "STAFF" }
+        val targetRoles = listOf("ALL", normalizedRole).distinct()
+
         val listener = notificationsCollection
+            .whereIn("targetRole", targetRoles)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     close(error)
                     return@addSnapshotListener
                 }
                 if (snapshot != null) {
-                    val list = snapshot.documents.mapNotNull { it.toObject(Notification::class.java) }
-                    val defaultNotif = Notification(
-                        notificationId = "default_welcome",
-                        targetRole = "ALL",
-                        type = "ADMIN_NOTICE",
-                        title = "Hệ thống CafePOS đã sẵn sàng",
-                        message = "Chào mừng bạn đến với hệ thống quản lý quán cà phê CafePOS.",
-                        createdAt = System.currentTimeMillis() - 1000L
-                    )
-
-                    val combinedList = if (list.isEmpty()) listOf(defaultNotif) else list + defaultNotif
-                    val filtered = combinedList.filter { it.targetRole == "ALL" || it.targetRole.equals(role, ignoreCase = true) }
+                    val list = snapshot.documents
+                        .mapNotNull { it.toObject(Notification::class.java) }
                         .sortedByDescending { it.createdAt }
-                    trySend(filtered)
+                    trySend(list)
                 }
             }
         awaitClose { listener.remove() }
