@@ -49,7 +49,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,6 +65,7 @@ import com.example.coffeeshopmanagementsystem.core.model.OrderItem
 import com.example.coffeeshopmanagementsystem.core.model.Promotion
 import com.example.coffeeshopmanagementsystem.core.theme.CoffeeShopManagementSystemTheme
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.data.KitchenPaymentConstants
+import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.pdf.InvoicePdfPreviewDialog
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.util.KitchenPaymentFormatters
 import java.io.File
 import kotlin.math.ceil
@@ -77,6 +80,7 @@ fun CheckoutRoute(
     viewModel: CheckoutViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var previewPdfFile by remember { mutableStateOf<File?>(null) }
 
     LaunchedEffect(orderId, currentStaffId) {
         viewModel.initialize(orderId = orderId, currentStaffId = currentStaffId)
@@ -84,7 +88,11 @@ fun CheckoutRoute(
 
     LaunchedEffect(uiState.exportedPdfFile) {
         val file = uiState.exportedPdfFile ?: return@LaunchedEffect
-        onOpenPdfFile?.invoke(file)
+        if (onOpenPdfFile != null) {
+            onOpenPdfFile.invoke(file)
+        } else {
+            previewPdfFile = file
+        }
         viewModel.onPdfHandled()
     }
 
@@ -104,6 +112,13 @@ fun CheckoutRoute(
         onDismissError = viewModel::onDismissError,
         onDismissInfo = viewModel::onDismissInfo
     )
+
+    previewPdfFile?.let { file ->
+        InvoicePdfPreviewDialog(
+            pdfFile = file,
+            onDismiss = { previewPdfFile = null }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
