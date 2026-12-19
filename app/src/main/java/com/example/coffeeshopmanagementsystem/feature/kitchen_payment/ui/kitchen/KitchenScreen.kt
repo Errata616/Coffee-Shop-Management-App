@@ -18,8 +18,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -27,6 +30,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,7 +49,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,14 +72,20 @@ private val UrgentColor = Color(0xFFC62828)
 
 @Composable
 fun KitchenRoute(
+    userRole: String = "STAFF",
     onNavigateBack: (() -> Unit)? = null,
+    onNotificationsClick: (() -> Unit)? = null,
+    onLogoutClick: (() -> Unit)? = null,
     viewModel: KitchenViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     KitchenScreen(
         uiState = uiState,
+        userRole = userRole,
         onNavigateBack = onNavigateBack,
+        onNotificationsClick = onNotificationsClick,
+        onLogoutClick = onLogoutClick,
         onSelectTab = viewModel::onSelectTab,
         onStartPreparing = viewModel::onStartPreparing,
         onMarkDone = viewModel::onMarkDone,
@@ -86,7 +99,10 @@ fun KitchenRoute(
 @Composable
 fun KitchenScreen(
     uiState: KitchenUiState,
+    userRole: String = "STAFF",
     onNavigateBack: (() -> Unit)? = null,
+    onNotificationsClick: (() -> Unit)? = null,
+    onLogoutClick: (() -> Unit)? = null,
     onSelectTab: (KitchenTab) -> Unit,
     onStartPreparing: (String) -> Unit,
     onMarkDone: (String) -> Unit,
@@ -96,6 +112,15 @@ fun KitchenScreen(
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    val isStaff = userRole.uppercase() == "STAFF"
+
+    LaunchedEffect(isStaff) {
+        if (isStaff && uiState.selectedTab != KitchenTab.DONE) {
+            onSelectTab(KitchenTab.DONE)
+        }
+    }
 
     LaunchedEffect(uiState.errorMessage) {
         val message = uiState.errorMessage ?: return@LaunchedEffect
@@ -116,12 +141,12 @@ fun KitchenScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Màn hình pha chế (KDS)",
+                            text = if (isStaff) "Màn hình Phục vụ (Serving)" else "Màn hình pha chế (KDS)",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "${uiState.pendingItems.size} chờ pha • ${uiState.preparingItems.size} đang pha",
+                            text = if (isStaff) "Danh sách món sẵn sàng phục vụ khách" else "${uiState.pendingItems.size} chờ pha • ${uiState.preparingItems.size} đang pha",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -136,6 +161,33 @@ fun KitchenScreen(
                             )
                         }
                     }
+                },
+                actions = {
+                    if (onNotificationsClick != null || onLogoutClick != null) {
+                        IconButton(onClick = { menuExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "Menu")
+                        }
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
+                        ) {
+                            if (onNotificationsClick != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Thông báo nội bộ") },
+                                    onClick = { menuExpanded = false; onNotificationsClick() },
+                                    leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null) }
+                                )
+                            }
+                            if (onLogoutClick != null) {
+                                HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = { Text("Đăng xuất", color = MaterialTheme.colorScheme.error) },
+                                    onClick = { menuExpanded = false; onLogoutClick() },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+                                )
+                            }
+                        }
+                    }
                 }
             )
         },
@@ -146,13 +198,28 @@ fun KitchenScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            KitchenStatusTabs(
-                selectedTab = uiState.selectedTab,
-                pendingCount = uiState.pendingItems.size,
-                preparingCount = uiState.preparingItems.size,
-                doneCount = uiState.doneItems.size,
-                onSelectTab = onSelectTab
-            )
+            if (!isStaff) {
+                KitchenStatusTabs(
+                    selectedTab = uiState.selectedTab,
+                    pendingCount = uiState.pendingItems.size,
+                    preparingCount = uiState.preparingItems.size,
+                    doneCount = uiState.doneItems.size,
+                    onSelectTab = onSelectTab
+                )
+            } else {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Danh sách món đã xong (Sẵn sàng phục vụ khách)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
 
             when {
                 uiState.isLoading -> {

@@ -97,6 +97,7 @@ fun MenuInventoryHomeScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Coffee Shop — Menu & Kho") },
@@ -106,8 +107,7 @@ fun MenuInventoryHomeScreen(
                     }
                 }
             )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        }
     ) { padding ->
         Column(
             modifier = Modifier

@@ -2,11 +2,13 @@ package com.example.coffeeshopmanagementsystem.feature.shift_analytics.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.coffeeshopmanagementsystem.feature.shift_analytics.repository.ShiftRepository
 import com.example.coffeeshopmanagementsystem.core.model.Shift
+import com.example.coffeeshopmanagementsystem.feature.shift_analytics.repository.ShiftRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -16,43 +18,93 @@ class CloseShiftViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CloseShiftState())
-    val uiState: StateFlow<CloseShiftState> = _uiState
+    val uiState: StateFlow<CloseShiftState> = _uiState.asStateFlow()
 
     fun loadActiveShift(staffId: String) {
+        if (staffId.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    shift = null,
+                    isSuccess = false,
+                    errorMessage = "Không xác định được tài khoản nhân viên"
+                )
+            }
+            return
+        }
+
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessage = null,
+                    isSuccess = false,
+                    actualCash = ""
+                )
+            }
             val shiftId = shiftRepository.getActiveShiftId(staffId)
             if (shiftId != null) {
                 val result = shiftRepository.getShiftDetails(shiftId)
                 if (result.isSuccess) {
-                    _uiState.value = _uiState.value.copy(isLoading = false, shift = result.getOrNull())
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            shift = result.getOrNull(),
+                            errorMessage = null
+                        )
+                    }
                 } else {
-                    _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = "Không tải được ca")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            shift = null,
+                            errorMessage = result.exceptionOrNull()?.message ?: "Không tải được thông tin ca"
+                        )
+                    }
                 }
             } else {
-                _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = "Không có ca đang mở")
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        shift = null,
+                        errorMessage = "Hiện không có ca làm việc nào đang mở"
+                    )
+                }
             }
         }
     }
 
     fun onActualCashChange(cash: String) {
-        _uiState.value = _uiState.value.copy(actualCash = cash)
+        _uiState.update { it.copy(actualCash = cash, errorMessage = null) }
+    }
+
+    fun consumeSuccess() {
+        _uiState.update { it.copy(isSuccess = false) }
     }
 
     fun closeShift() {
-        val shift = _uiState.value.shift ?: return
-        val cash = _uiState.value.actualCash.toDoubleOrNull()
-        if (cash == null || cash < 0) {
-            _uiState.value = _uiState.value.copy(errorMessage = "Số tiền không hợp lệ")
+        val currentState = _uiState.value
+        if (currentState.isSubmitting) return
+
+        val shift = currentState.shift ?: return
+        val cash = currentState.actualCash.trim().toDoubleOrNull()
+        if (cash == null || cash < 0.0) {
+            _uiState.update { it.copy(errorMessage = "Số tiền thực tế không hợp lệ") }
             return
         }
-        _uiState.value = _uiState.value.copy(isSubmitting = true, errorMessage = null)
+
+        _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
         viewModelScope.launch {
             val result = shiftRepository.closeShift(shift.shiftId, cash)
             if (result.isSuccess) {
-                _uiState.value = _uiState.value.copy(isSubmitting = false, isSuccess = true)
+                _uiState.update { it.copy(isSubmitting = false, isSuccess = true) }
             } else {
-                _uiState.value = _uiState.value.copy(isSubmitting = false, errorMessage = result.exceptionOrNull()?.message ?: "Lỗi chốt ca")
+                _uiState.update {
+                    it.copy(
+                        isSubmitting = false,
+                        errorMessage = result.exceptionOrNull()?.message ?: "Lỗi chốt ca làm việc"
+                    )
+                }
             }
         }
     }

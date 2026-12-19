@@ -30,16 +30,13 @@ object SeedData {
     )
 
     val initialIngredients = listOf(
-        // Tồn kho bình thường
         Ingredient("ing_coffee", "Cà phê hạt Arabica", "g", 2500.0, 500.0, System.currentTimeMillis()),
         Ingredient("ing_condensed_milk", "Sữa đặc", "ml", 1200.0, 300.0, System.currentTimeMillis()),
         Ingredient("ing_oolong_tea", "Trà ô long", "g", 1000.0, 200.0, System.currentTimeMillis()),
         Ingredient("ing_sugar_syrup", "Đường nước", "ml", 2000.0, 400.0, System.currentTimeMillis()),
         Ingredient("ing_matcha", "Bột Matcha Nhật", "g", 600.0, 150.0, System.currentTimeMillis()),
-        // Sắp hết hàng (<= minThreshold) để test cảnh báo LOW_STOCK
         Ingredient("ing_fresh_milk", "Sữa tươi thanh trùng", "ml", 250.0, 300.0, System.currentTimeMillis()),
         Ingredient("ing_peach", "Đào ngâm", "hộp", 2.0, 2.0, System.currentTimeMillis()),
-        // Hết hàng (= 0) để test tự động tắt món (isAvailable = false)
         Ingredient("ing_vanilla_syrup", "Siro Vani", "ml", 0.0, 100.0, System.currentTimeMillis())
     )
 
@@ -91,7 +88,6 @@ object SeedData {
             basePrice = 30000.0,
             imageUrl = "",
             sizes = defaultSizes,
-            toppings = emptyList(),
             recipe = listOf(
                 RecipeItem("ing_coffee", "Cà phê hạt Arabica", 12.0),
                 RecipeItem("ing_condensed_milk", "Sữa đặc", 25.0),
@@ -121,7 +117,6 @@ object SeedData {
             basePrice = 45000.0,
             imageUrl = "",
             sizes = defaultSizes,
-            toppings = emptyList(),
             recipe = listOf(
                 RecipeItem("ing_coffee", "Cà phê hạt Arabica", 18.0),
                 RecipeItem("ing_fresh_milk", "Sữa tươi thanh trùng", 150.0),
@@ -135,9 +130,6 @@ object SeedData {
             categoryId = "c3",
             basePrice = 28000.0,
             imageUrl = "",
-            sizes = emptyList(),
-            toppings = emptyList(),
-            recipe = emptyList(),
             isAvailable = true
         )
     )
