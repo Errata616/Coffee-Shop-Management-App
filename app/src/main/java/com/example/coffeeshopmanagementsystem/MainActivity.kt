@@ -38,7 +38,6 @@ import com.example.coffeeshopmanagementsystem.feature.auth_order.data.TableRepos
 import com.example.coffeeshopmanagementsystem.feature.kitchen_payment.data.PaymentRepository
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.CategoryRepository
 import com.example.coffeeshopmanagementsystem.feature.menu_inventory.data.ProductRepository
-import com.example.coffeeshopmanagementsystem.feature.shift_analytics.ui.OpenShiftScreen
 import com.example.coffeeshopmanagementsystem.feature.shift_analytics.ui.PromotionScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -157,8 +156,6 @@ class MainActivity : ComponentActivity() {
                             onPromotionsClick = { navigateAdmin("promotions") },
                             onNotificationsClick = { navigate("notifications") },
                             onPaymentHistoryClick = { navigate("payment_history") },
-                            onShiftClick = { navigate("open_shift") },
-                            onBackClick = onBack,
                             onLogoutClick = {
                                 loginViewModel.signOut {
                                     backStack.clear()
@@ -262,7 +259,7 @@ class MainActivity : ComponentActivity() {
 
                         "kitchen" -> KitchenRoute(
                             userRole = currentUser?.role ?: "STAFF",
-                            onNavigateBack = onBack,
+                            onNavigateBack = if (currentUser?.role?.uppercase() == "BARISTA") null else onBack,
                             onNotificationsClick = { navigate("notifications") },
                             onLogoutClick = {
                                 loginViewModel.signOut {
@@ -272,13 +269,6 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                         "payment_history" -> PaymentHistoryRoute(onNavigateBack = onBack)
-                        "open_shift" -> OpenShiftScreen(
-                            viewModel = hiltViewModel(),
-                            staffId = currentUser?.uid.orEmpty(),
-                            staffName = currentUser?.fullName.orEmpty(),
-                            onSuccess = onBack,
-                            onBackClick = onBack
-                        )
                     }
 
                     SnackbarHost(

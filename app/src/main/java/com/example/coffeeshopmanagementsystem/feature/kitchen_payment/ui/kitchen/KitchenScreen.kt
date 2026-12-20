@@ -268,6 +268,7 @@ fun KitchenScreen(
                             KitchenTicketCard(
                                 item = item,
                                 isUpdating = item.itemId in uiState.updatingItemIds,
+                                canMarkServed = !userRole.equals("BARISTA", ignoreCase = true),
                                 onStartPreparing = { onStartPreparing(item.itemId) },
                                 onMarkDone = { onMarkDone(item.itemId) },
                                 onMarkServed = { onMarkServed(item.itemId) }
@@ -316,6 +317,7 @@ private fun KitchenStatusTabs(
 private fun KitchenTicketCard(
     item: OrderItem,
     isUpdating: Boolean,
+    canMarkServed: Boolean = true,
     onStartPreparing: () -> Unit,
     onMarkDone: () -> Unit,
     onMarkServed: () -> Unit
@@ -531,28 +533,30 @@ private fun KitchenTicketCard(
                             )
                         }
 
-                        Button(
-                            onClick = onMarkServed,
-                            enabled = !isUpdating,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                        ) {
-                            if (isUpdating) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = Color.White
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Đang cập nhật...")
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Đã phục vụ bàn")
+                        if (canMarkServed) {
+                            Button(
+                                onClick = onMarkServed,
+                                enabled = !isUpdating,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            ) {
+                                if (isUpdating) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        strokeWidth = 2.dp,
+                                        color = Color.White
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Đang cập nhật...")
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Đã phục vụ bàn")
+                                }
                             }
                         }
                     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -38,7 +39,6 @@ fun TableMapScreen(
     onNotificationsClick: () -> Unit = {},
     onPaymentHistoryClick: () -> Unit = {},
     onShiftClick: () -> Unit = {},
-    onBackClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -66,11 +66,6 @@ fun TableMapScreen(
                         )
                     }
                 },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
-                    }
-                },
                 actions = {
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "Menu quản lý")
@@ -96,12 +91,6 @@ fun TableMapScreen(
                             text = { Text("Thông báo nội bộ") },
                             onClick = { menuExpanded = false; onNotificationsClick() },
                             leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null) }
-                        )
-
-                        DropdownMenuItem(
-                            text = { Text("Quản lý Ca làm việc") },
-                            onClick = { menuExpanded = false; onShiftClick() },
-                            leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = null) }
                         )
 
                         // Admin-only menu items
